@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F7F6F2">
+<title>악기 강사 — 김미경</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F7F6F2;
+  --bg-tertiary: #F1EFE8;
+  --text-primary: #1A1A19;
+  --text-secondary: #5F5E5A;
+  --text-tertiary: #888780;
+  --color-info: #378ADD;
+  --color-info-bg: #E6F1FB;
+  --color-info-text: #185FA5;
+  --color-success: #1D9E75;
+  --color-success-bg: #E1F5EE;
+  --color-success-text: #0F6E56;
+  --color-warning: #BA7517;
+  --color-warning-bg: #FAEEDA;
+  --color-warning-text: #854F0B;
+  --color-danger: #D85A30;
+  --color-danger-bg: #FAECE7;
+  --color-danger-text: #993C1D;
+  --color-accent: #7F77DD;
+  --color-accent-bg: #EEEDFE;
+  --color-accent-text: #3C3489;
+  --border-default: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.15);
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #1A1A19;
+    --bg-secondary: #0F0F0E;
+    --bg-tertiary: #2C2C2A;
+    --text-primary: #F7F6F2;
+    --text-secondary: #B4B2A9;
+    --text-tertiary: #888780;
+    --border-default: rgba(255,255,255,0.1);
+    --border-strong: rgba(255,255,255,0.2);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  background: var(--bg-secondary);
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+}
+
+button:active { transform: scale(0.97); transition: transform 0.1s; }
+
+/* ── 헤더 ── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg-secondary);
+  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 0.5px solid var(--border-default);
+}
+
+.header-title { font-size: 17px; font-weight: 500; margin: 0; }
+.header-subtitle { font-size: 12px; color: var(--text-secondary); margin: 2px 0 0; }
+
+.header-back {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  margin-left: -8px;
+}
+.header-back i { font-size: 22px; }
+
+/* ── 화면 컨테이너 ── */
+.screen {
+  display: none;
+  padding-bottom: calc(var(--safe-bottom) + 80px);
+}
+.screen.active { display: block; }
+
+.screen-content { padding: 16px; }
+
+/* ── 카드 ── */
+.card {
+  background: var(--bg-primary);
+  border-radius: 12px;
+  border: 0.5px solid var(--border-default);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-title::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--text-tertiary);
+}
+
+.card-title.danger::before { background: #D85A30; }
+.card-title.success::before { background: #1D9E75; }
+.card-title.info::before { background: #378ADD; }
+.card-title.accent::before { background: #7F77DD; }
+
+/* ── 학생 헤더 ── */
+.student-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.avatar-1 { background: #EEEDFE; color: #3C3489; }
+.avatar-2 { background: #E6F1FB; color: #185FA5; }
+.avatar-3 { background: #E1F5EE; color: #0F6E56; }
+.avatar-4 { background: #FAEEDA; color: #854F0B; }
+.avatar-5 { background: #FAECE7; color: #993C1D; }
+
+.student-info p { margin: 0; }
+.student-info .name { font-weight: 500; font-size: 15px; }
+.student-info .meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+.lesson-badge {
+  background: #FAEEDA;
+  color: #854F0B;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lesson-badge.upcoming { background: var(--color-warning-bg); color: var(--color-warning-text); }
+.lesson-badge.done { background: var(--color-success-bg); color: var(--color-success-text); }
+.lesson-badge.risk { background: var(--color-danger-bg); color: var(--color-danger-text); }
+
+/* ── 메트릭 그리드 ── */
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.metric-card {
+  background: var(--bg-primary);
+  border-radius: 12px;
+  border: 0.5px solid var(--border-default);
+  padding: 12px 14px;
+}
+
+.metric-label { font-size: 11px; color: var(--text-secondary); margin: 0 0 4px; }
+.metric-value { font-size: 24px; font-weight: 500; margin: 0; line-height: 1; }
+.metric-unit { font-size: 13px; color: var(--text-secondary); font-weight: 400; }
+.metric-sub { font-size: 11px; color: var(--text-tertiary); margin: 4px 0 0; }
+.metric-sub.up { color: #3B6D11; }
+.metric-sub.down { color: #993C1D; }
+
+/* ── 막힌 구간 / 알림 ── */
+.stuck-card {
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.stuck-card:last-child { margin-bottom: 0; }
+.stuck-card.high { background: var(--color-danger-bg); }
+.stuck-card.medium { background: var(--color-warning-bg); }
+
+.stuck-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.stuck-title { font-size: 13px; font-weight: 500; margin: 0; }
+.stuck-card.high .stuck-title { color: #993C1D; }
+.stuck-card.medium .stuck-title { color: #854F0B; }
+
+.stuck-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.stuck-card.high .stuck-tag { color: #993C1D; background: #F5C4B3; }
+.stuck-card.medium .stuck-tag { color: #854F0B; background: #FAC775; }
+
+.stuck-desc { font-size: 12px; margin: 0; }
+.stuck-card.high .stuck-desc { color: #712B13; }
+.stuck-card.medium .stuck-desc { color: #633806; }
+
+/* ── 칩 ── */
+.chip-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chip.success { background: var(--color-success-bg); color: var(--color-success-text); }
+.chip.neutral { background: var(--bg-tertiary); color: var(--text-secondary); }
+
+/* ── 플랜 항목 ── */
+.plan-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--border-default);
+}
+
+.plan-item:last-child { border-bottom: none; }
+
+.plan-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500;
+  flex-shrink: 0;
+}
+
+.plan-num.critical { background: var(--color-info-bg); color: var(--color-info-text); }
+.plan-num.optional { background: var(--bg-tertiary); color: var(--text-secondary); }
+
+.plan-title { font-size: 14px; font-weight: 500; margin: 0; }
+.plan-desc { font-size: 12px; color: var(--text-secondary); margin: 2px 0 0; line-height: 1.4; }
+
+.plan-check {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-primary);
+}
+
+.plan-check.checked { background: var(--color-info); border-color: var(--color-info); }
+.plan-check.checked i { color: white; font-size: 16px; }
+.plan-check i { display: none; }
+.plan-check.checked i { display: block; }
+
+/* ── 차트 ── */
+.chart {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  height: 70px;
+}
+
+.chart-bar { flex: 1; text-align: center; }
+.chart-bar-fill {
+  border-radius: 3px 3px 0 0;
+  margin-bottom: 4px;
+  min-height: 2px;
+  transition: height 0.5s ease-out;
+}
+
+.chart-bar-label { font-size: 10px; color: var(--text-tertiary); margin: 0; }
+.chart-bar-value { font-size: 10px; color: var(--text-secondary); margin: 0; }
+.chart-bar-value.empty { color: var(--text-tertiary); }
+
+/* ── Primary 버튼 (하단 고정) ── */
+.sticky-action {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  background: linear-gradient(to top, var(--bg-secondary) 60%, transparent);
+  z-index: 5;
+}
+
+.btn-primary {
+  width: 100%;
+  height: 52px;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-secondary {
+  width: 100%;
+  height: 44px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ── 하단 탭바 ── */
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-primary);
+  border-top: 0.5px solid var(--border-default);
+  padding: 8px 0 calc(8px + var(--safe-bottom));
+  display: flex;
+  z-index: 4;
+}
+
+.tabbar.hidden { display: none; }
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0;
+  color: var(--text-tertiary);
+}
+
+.tab-item.active { color: var(--text-primary); }
+.tab-item i { font-size: 22px; }
+.tab-item span { font-size: 10px; font-weight: 500; }
+
+/* ── Today 화면 ── */
+.today-hero {
+  background: var(--bg-primary);
+  border-radius: 16px;
+  border: 0.5px solid var(--border-default);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.today-hero-label {
+  font-size: 12px;
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.today-hero-time {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 8px 0 0;
+}
+
+.today-warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: var(--color-danger-bg);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--color-danger-text);
+}
+
+.student-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-primary);
+  border-radius: 12px;
+  border: 0.5px solid var(--border-default);
+  margin-bottom: 8px;
+}
+
+.student-row-time {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.student-row-info { flex: 1; }
+.student-row-name { font-size: 14px; font-weight: 500; margin: 0; }
+.student-row-meta { font-size: 12px; color: var(--text-secondary); margin: 2px 0 0; }
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot.green { background: #1D9E75; }
+.status-dot.yellow { background: #BA7517; }
+.status-dot.red { background: #D85A30; }
+
+.section-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 20px 0 10px;
+  padding: 0 4px;
+}
+
+.insight-card {
+  background: var(--color-accent-bg);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 16px;
+}
+
+.insight-card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-accent-text);
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.insight-card-body {
+  font-size: 13px;
+  color: var(--color-accent-text);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.insight-card button {
+  background: var(--color-accent);
+  color: white;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+/* ── 수업 중 모드 ── */
+.lesson-mode {
+  background: #1A1A19;
+  color: #F7F6F2;
+  min-height: 100vh;
+  padding: calc(var(--safe-top) + 16px) 16px;
+}
+
+.lesson-mode-timer {
+  text-align: center;
+  padding: 32px 0;
+}
+
+.timer-status {
+  font-size: 13px;
+  color: #B4B2A9;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.timer-status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1D9E75;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.timer-display {
+  font-size: 64px;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-label {
+  font-size: 14px;
+  color: #888780;
+  margin: 4px 0 0;
+}
+
+.lesson-mode .card {
+  background: #2C2C2A;
+  border-color: rgba(255,255,255,0.1);
+}
+
+.lesson-mode .plan-title { color: #F7F6F2; font-size: 16px; }
+.lesson-mode .plan-desc { color: #B4B2A9; }
+.lesson-mode .card-title { color: #F7F6F2; }
+.lesson-mode .plan-check { background: transparent; border-color: rgba(255,255,255,0.3); }
+
+.voice-memo {
+  background: #2C2C2A;
+  border: 1.5px dashed rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  margin-top: 16px;
+}
+
+.voice-memo i { font-size: 36px; color: #B4B2A9; }
+.voice-memo p { font-size: 14px; color: #B4B2A9; margin: 8px 0 0; }
+
+.lesson-end-btn {
+  position: fixed;
+  bottom: calc(16px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 448px;
+  height: 52px;
+  background: #F7F6F2;
+  color: #1A1A19;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ── 수업 후 노트 ── */
+.summary-card {
+  background: var(--color-success-bg);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.summary-card .label {
+  font-size: 11px;
+  color: var(--color-success-text);
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+
+.summary-card .text {
+  font-size: 14px;
+  color: var(--color-success-text);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 0.5px solid var(--border-default);
+}
+
+.task-row:last-child { border-bottom: none; }
+.task-row p { font-size: 14px; margin: 0; flex: 1; }
+.task-row .meta { font-size: 12px; color: var(--text-secondary); }
+
+.kakao-card {
+  background: #FEE500;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.kakao-card .header-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.kakao-card .header-row p {
+  font-size: 12px;
+  font-weight: 500;
+  color: #381E1F;
+  margin: 0;
+}
+
+.kakao-card .message {
+  background: white;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  color: #381E1F;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.kakao-card .send-btn {
+  width: 100%;
+  background: #381E1F;
+  color: #FEE500;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+/* ── 토스트 ── */
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(26, 26, 25, 0.95);
+  color: #F7F6F2;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.toast.show { opacity: 1; }
+
+/* ── 화면 시작 가이드 (오버레이) ── */
+.start-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.start-overlay.hidden { display: none; }
+
+.start-modal {
+  background: var(--bg-primary);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+}
+
+.start-modal h2 { font-size: 18px; font-weight: 500; margin: 0 0 8px; }
+.start-modal p { font-size: 14px; color: var(--text-secondary); margin: 0 0 16px; line-height: 1.5; }
+
+.demo-list {
+  text-align: left;
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+
+.demo-list li {
+  font-size: 13px;
+  margin: 6px 0;
+  color: var(--text-secondary);
+}
+</style>
+</head>
+<body>
+
+<!-- 시작 안내 오버레이 -->
+<div class="start-overlay" id="startOverlay">
+  <div class="start-modal">
+    <h2>🎵 강사 대시보드</h2>
+    <p>실제 강사가 사용하는 흐름을 체험해보세요</p>
+    <div class="demo-list">
+      <li>1️⃣ <strong>오늘</strong> 탭 — 다음 수업 확인</li>
+      <li>2️⃣ 김민지 학생 카드 탭 — 상세 보기</li>
+      <li>3️⃣ <strong>수업 시작</strong> 버튼 → 수업 모드</li>
+      <li>4️⃣ <strong>수업 종료</strong> → 정리 노트</li>
+    </div>
+    <button class="btn-primary" onclick="document.getElementById('startOverlay').classList.add('hidden')">
+      시작하기
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 1. TODAY 화면 -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="screen active" id="screen-today">
+  <header class="header">
+    <div>
+      <p class="header-title">안녕하세요, 김미경 강사님 ☀️</p>
+      <p class="header-subtitle">오늘 4개의 수업이 있어요</p>
+    </div>
+    <button aria-label="알림">
+      <i class="ti ti-bell" style="font-size: 22px;"></i>
+    </button>
+  </header>
+
+  <div class="screen-content">
+    <!-- 다음 수업 Hero 카드 -->
+    <div class="today-hero" onclick="goTo('student-detail')">
+      <span class="today-hero-label"><i class="ti ti-clock" style="vertical-align:-2px"></i> 5분 후 시작</span>
+      <div class="student-header" style="margin-top: 4px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="avatar avatar-1">민지</div>
+          <div class="student-info">
+            <p class="name">김민지 · 우쿨렐레</p>
+            <p class="meta">8주차 · 12회 차 수업</p>
+          </div>
+        </div>
+      </div>
+      <p class="today-hero-time">14:00 - 14:30 · 30분</p>
+      <div class="today-warning">
+        <i class="ti ti-alert-triangle"></i>
+        <span>막힌 구간 1개 · 연습 70% 완료</span>
+      </div>
+      <div style="display:flex; gap: 8px; margin-top: 12px;">
+        <div style="flex:1; background: var(--bg-tertiary); border-radius: 8px; padding: 10px; text-align: center;">
+          <p style="font-size: 11px; color: var(--text-tertiary); margin: 0;">연습일</p>
+          <p style="font-size: 16px; font-weight: 500; margin: 2px 0 0;">5/7</p>
+        </div>
+        <div style="flex:1; background: var(--bg-tertiary); border-radius: 8px; padding: 10px; text-align: center;">
+          <p style="font-size: 11px; color: var(--text-tertiary); margin: 0;">정확도</p>
+          <p style="font-size: 16px; font-weight: 500; margin: 2px 0 0;">78%</p>
+        </div>
+        <div style="flex:1; background: var(--bg-tertiary); border-radius: 8px; padding: 10px; text-align: center;">
+          <p style="font-size: 11px; color: var(--text-tertiary); margin: 0;">진행곡</p>
+          <p style="font-size: 16px; font-weight: 500; margin: 2px 0 0;">2곡</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">오늘 남은 수업</p>
+
+    <div class="student-row" onclick="showToast('박서준 상세 보기')">
+      <p class="student-row-time">15:00</p>
+      <div class="avatar avatar-2" style="width:36px;height:36px;font-size:13px;">서준</div>
+      <div class="student-row-info">
+        <p class="student-row-name">박서준 · 칼림바</p>
+        <p class="student-row-meta">연습 잘함 · 새 곡 도전</p>
+      </div>
+      <div class="status-dot green"></div>
+    </div>
+
+    <div class="student-row" onclick="showToast('이수민 상세 보기')">
+      <p class="student-row-time">16:30</p>
+      <div class="avatar avatar-3" style="width:36px;height:36px;font-size:13px;">수민</div>
+      <div class="student-row-info">
+        <p class="student-row-name">이수민 · 우쿨렐레</p>
+        <p class="student-row-meta">3일째 연습 안 함</p>
+      </div>
+      <div class="status-dot yellow"></div>
+    </div>
+
+    <div class="student-row" onclick="showToast('최유진 상세 보기')">
+      <p class="student-row-time">18:00</p>
+      <div class="avatar avatar-4" style="width:36px;height:36px;font-size:13px;">유진</div>
+      <div class="student-row-info">
+        <p class="student-row-name">최유진 · 핸드벨</p>
+        <p class="student-row-meta">신규 학생 · 첫 수업</p>
+      </div>
+      <div class="status-dot green"></div>
+    </div>
+
+    <!-- 인사이트 카드 -->
+    <div class="insight-card">
+      <p class="insight-card-title"><i class="ti ti-bulb"></i> 이번 주 인사이트</p>
+      <p class="insight-card-body">우쿨렐레 학생 <strong>4명 중 3명</strong>이 E코드 전환에서 막혔어요. 공통 처방을 보내볼까요?</p>
+      <button onclick="showToast('공통 처방을 보았습니다')">공통 처방 보기 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 2. 학생 상세 화면 (대시보드) -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="screen" id="screen-student-detail">
+  <header class="header">
+    <button class="header-back" onclick="goTo('today')" aria-label="뒤로">
+      <i class="ti ti-chevron-left"></i>
+    </button>
+    <div style="flex:1; margin-left: 4px;">
+      <p class="header-title">김민지</p>
+      <p class="header-subtitle">우쿨렐레 · 8주차</p>
+    </div>
+    <button aria-label="더보기">
+      <i class="ti ti-dots-vertical" style="font-size: 22px;"></i>
+    </button>
+  </header>
+
+  <div class="screen-content">
+    <!-- 수업 시작 배지 -->
+    <div class="card" style="background: var(--color-warning-bg); border-color: transparent;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <p style="font-size: 12px; color: var(--color-warning-text); margin: 0; font-weight: 500;">다음 수업</p>
+          <p style="font-size: 16px; font-weight: 500; margin: 2px 0 0; color: var(--color-warning-text);">오늘 14:00 (5분 후)</p>
+        </div>
+        <i class="ti ti-clock" style="font-size: 28px; color: var(--color-warning-text);"></i>
+      </div>
+    </div>
+
+    <!-- 메트릭 그리드 -->
+    <div class="metric-grid">
+      <div class="metric-card">
+        <p class="metric-label">연습 시간</p>
+        <p class="metric-value">42<span class="metric-unit">분</span></p>
+        <p class="metric-sub">목표 60분 · 70%</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">연습일</p>
+        <p class="metric-value">5<span class="metric-unit">/7일</span></p>
+        <p class="metric-sub up">↑ 지난주 +2일</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">정확도</p>
+        <p class="metric-value">78<span class="metric-unit">%</span></p>
+        <p class="metric-sub up">↑ 지난주 +6%</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">진행 곡</p>
+        <p class="metric-value">2<span class="metric-unit">곡</span></p>
+        <p class="metric-sub">아기상어, 벚꽃엔딩</p>
+      </div>
+    </div>
+
+    <!-- 막힌 구간 -->
+    <div class="card">
+      <p class="card-title danger">막힌 구간 <span style="font-weight:400; color:var(--text-tertiary); font-size:11px; margin-left:4px;">이번 주 분석</span></p>
+
+      <div class="stuck-card high">
+        <div class="stuck-head">
+          <p class="stuck-title">아기상어 · 8~10마디</p>
+          <span class="stuck-tag">5회 시도 · 1회 성공</span>
+        </div>
+        <p class="stuck-desc">G → Em 코드 전환 평균 1.8초 지연</p>
+      </div>
+
+      <div class="stuck-card medium">
+        <div class="stuck-head">
+          <p class="stuck-title">벚꽃엔딩 · 4번째 줄</p>
+          <span class="stuck-tag">박자 -0.3초</span>
+        </div>
+        <p class="stuck-desc">스트로크 다운-업 패턴에서 빨라짐</p>
+      </div>
+    </div>
+
+    <!-- 강점 -->
+    <div class="card">
+      <p class="card-title success">강점</p>
+      <div class="chip-group">
+        <span class="chip success"><i class="ti ti-check"></i> C-Am-F 코드 95% 정확도</span>
+        <span class="chip success"><i class="ti ti-check"></i> 박자 안정성 우수</span>
+        <span class="chip success"><i class="ti ti-check"></i> 자세 교정 완료</span>
+      </div>
+    </div>
+
+    <!-- AI 추천 플랜 -->
+    <div class="card">
+      <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <p class="card-title info" style="margin:0;">오늘 수업 추천 플랜</p>
+        <span style="font-size: 11px; color: var(--color-info-text); background: var(--color-info-bg); padding: 3px 8px; border-radius: 10px; font-weight: 500;">AI 제안</span>
+      </div>
+
+      <div class="plan-item">
+        <div class="plan-num critical">1</div>
+        <div style="flex:1;">
+          <p class="plan-title">G → Em 전환 집중 (15분)</p>
+          <p class="plan-desc">막힌 구간 1번 직접 해소. 메트로놈 BPM 60부터.</p>
+        </div>
+      </div>
+
+      <div class="plan-item">
+        <div class="plan-num critical">2</div>
+        <div style="flex:1;">
+          <p class="plan-title">아기상어 8~10마디 완주 (10분)</p>
+          <p class="plan-desc">전체 곡 X. 어려운 부분만 반복 후 연결.</p>
+        </div>
+      </div>
+
+      <div class="plan-item">
+        <div class="plan-num optional">3</div>
+        <div style="flex:1;">
+          <p class="plan-title">새 진도 보류 (5분 마무리)</p>
+          <p class="plan-desc">강점 칭찬 + 다음 주 연습 목표 합의.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 주간 연습 패턴 -->
+    <div class="card">
+      <p class="card-title">주간 연습 패턴</p>
+      <div class="chart">
+        <div class="chart-bar"><div class="chart-bar-fill" style="height: 30%; background: #B5D4F4;"></div><p class="chart-bar-label">일</p><p class="chart-bar-value">5분</p></div>
+        <div class="chart-bar"><div class="chart-bar-fill" style="height: 2%; background: var(--bg-tertiary);"></div><p class="chart-bar-label">월</p><p class="chart-bar-value empty">-</p></div>
+        <div class="chart-bar"><div class="chart-bar-fill" style="height: 55%; background: #378ADD;"></div><p class="chart-bar-label">화</p><p class="chart-bar-value">10분</p></div>
+        <div class="chart-bar"><div class="chart-bar-fill" style="height: 40%; background: #B5D4F4;"></div><p class="chart-bar-label">수</p><p class="chart-bar-value">7분</p></div>
+        <div class="chart-bar"><div class="chart-bar-fill" style="height: 2%; background: var(--bg-tertiary);"></div><p class="chart-bar-label">목</p><p class="chart-bar-value empty">-</p></div>
+        <div class="chart-bar"><div class="chart-bar-fill" style="height: 75%; background: #185FA5;"></div><p class="chart-bar-label">금</p><p class="chart-bar-value">15분</p></div>
+        <div class="chart-bar"><div class="chart-bar-fill" style="height: 28%; background: #B5D4F4;"></div><p class="chart-bar-label">토</p><p class="chart-bar-value">5분</p></div>
+      </div>
+    </div>
+
+    <!-- 보조 액션 -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
+      <button class="btn-secondary" onclick="showToast('연습 영상 3개 추천')">
+        <i class="ti ti-video"></i> 영상 추천
+      </button>
+      <button class="btn-secondary" onclick="showToast('학부모 메시지 작성')">
+        <i class="ti ti-message"></i> 메시지
+      </button>
+    </div>
+  </div>
+
+  <!-- 하단 고정 수업 시작 버튼 -->
+  <div class="sticky-action">
+    <button class="btn-primary" onclick="goTo('in-lesson')">
+      <i class="ti ti-player-play"></i> 수업 시작하기
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 3. 수업 중 모드 -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="screen" id="screen-in-lesson">
+  <div class="lesson-mode">
+    <!-- 타이머 -->
+    <div class="lesson-mode-timer">
+      <p class="timer-status">수업 진행 중</p>
+      <p class="timer-display" id="timerDisplay">12:34</p>
+      <p class="timer-label">남은 시간 · 김민지</p>
+    </div>
+
+    <!-- 추천 플랜 체크리스트 -->
+    <div class="card">
+      <p class="card-title">오늘 진행할 것</p>
+
+      <div class="plan-item" onclick="toggleCheck(this)">
+        <div class="plan-check"><i class="ti ti-check"></i></div>
+        <div style="flex:1;">
+          <p class="plan-title">G → Em 전환 집중 (15분)</p>
+          <p class="plan-desc">메트로놈 BPM 60부터</p>
+        </div>
+      </div>
+
+      <div class="plan-item" onclick="toggleCheck(this)">
+        <div class="plan-check"><i class="ti ti-check"></i></div>
+        <div style="flex:1;">
+          <p class="plan-title">아기상어 8~10마디 (10분)</p>
+          <p class="plan-desc">어려운 부분만 반복</p>
+        </div>
+      </div>
+
+      <div class="plan-item" onclick="toggleCheck(this)">
+        <div class="plan-check"><i class="ti ti-check"></i></div>
+        <div style="flex:1;">
+          <p class="plan-title">강점 칭찬 + 마무리 (5분)</p>
+          <p class="plan-desc">다음 주 합의</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 음성 메모 -->
+    <div class="voice-memo" onclick="showToast('음성 메모를 녹음합니다')">
+      <i class="ti ti-microphone"></i>
+      <p>탭하여 빠른 메모</p>
+    </div>
+  </div>
+
+  <button class="lesson-end-btn" onclick="goTo('post-lesson')">
+    <i class="ti ti-flag-check"></i> 수업 종료
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 4. 수업 후 노트 -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="screen" id="screen-post-lesson">
+  <header class="header">
+    <button class="header-back" onclick="goTo('student-detail')" aria-label="뒤로">
+      <i class="ti ti-chevron-left"></i>
+    </button>
+    <div style="flex:1; margin-left: 4px;">
+      <p class="header-title">수업 완료 🎉</p>
+      <p class="header-subtitle">잠시 정리해주세요</p>
+    </div>
+  </header>
+
+  <div class="screen-content">
+    <!-- AI 자동 요약 -->
+    <div class="summary-card">
+      <p class="label"><i class="ti ti-sparkles" style="vertical-align:-2px"></i> AI 자동 요약 (편집 가능)</p>
+      <p class="text">G→Em 전환 25분 집중. 지연 시간이 <strong>1.8초 → 1.1초</strong>로 개선됐어요. 아기상어 8마디는 다음 주로 이월. 학생이 메트로놈 BPM 70까지 따라갔습니다.</p>
+    </div>
+
+    <!-- 다음 주 과제 -->
+    <div class="card">
+      <p class="card-title accent">다음 주 연습 과제</p>
+
+      <div class="task-row">
+        <div class="plan-check checked"><i class="ti ti-check"></i></div>
+        <div style="flex:1;">
+          <p>공중 손가락 안무</p>
+          <p class="meta">매일 5분 · 영상 #1</p>
+        </div>
+      </div>
+
+      <div class="task-row">
+        <div class="plan-check checked"><i class="ti ti-check"></i></div>
+        <div style="flex:1;">
+          <p>메트로놈 다리 놓기</p>
+          <p class="meta">매일 7분 · 영상 #2</p>
+        </div>
+      </div>
+
+      <div class="task-row" onclick="toggleCheck(this)">
+        <div class="plan-check"><i class="ti ti-check"></i></div>
+        <div style="flex:1;">
+          <p>새 곡 추가</p>
+          <p class="meta">선택 사항</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 학부모 메시지 -->
+    <div class="kakao-card">
+      <div class="header-row">
+        <i class="ti ti-brand-messenger" style="font-size: 18px; color: #381E1F;"></i>
+        <p>김민지 어머님께 보낼 메시지</p>
+      </div>
+      <p class="message">"안녕하세요, 김민지 어머님 😊<br><br>오늘 민지가 G→Em 전환에서 큰 진전을 보였어요! 처음엔 1.8초 걸리던 것이 1.1초까지 좋아졌습니다.<br><br>이번 주는 매일 12분만 연습 영상 따라하면 충분합니다. 다음 주에 뵙겠습니다 🎵"</p>
+      <button class="send-btn" onclick="showToast('카카오톡으로 공유합니다')">
+        <i class="ti ti-send" style="vertical-align:-2px"></i> 카카오톡으로 보내기
+      </button>
+    </div>
+
+    <button class="btn-primary" style="margin-top: 16px;" onclick="finishLesson()">
+      <i class="ti ti-check"></i> 저장하고 완료
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 하단 탭바 -->
+<!-- ═══════════════════════════════════════════ -->
+<nav class="tabbar" id="tabbar">
+  <button class="tab-item active" onclick="goTo('today')" data-tab="today">
+    <i class="ti ti-home"></i>
+    <span>오늘</span>
+  </button>
+  <button class="tab-item" onclick="showToast('학생 목록')" data-tab="students">
+    <i class="ti ti-users"></i>
+    <span>학생</span>
+  </button>
+  <button class="tab-item" onclick="showToast('통계')" data-tab="stats">
+    <i class="ti ti-chart-bar"></i>
+    <span>통계</span>
+  </button>
+  <button class="tab-item" onclick="showToast('설정')" data-tab="settings">
+    <i class="ti ti-settings"></i>
+    <span>설정</span>
+  </button>
+</nav>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<script>
+// 화면 전환
+function goTo(screenName) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screenName).classList.add('active');
+  window.scrollTo(0, 0);
+  
+  // 수업 중 모드일 때는 탭바 숨김
+  const tabbar = document.getElementById('tabbar');
+  if (screenName === 'in-lesson') {
+    tabbar.classList.add('hidden');
+  } else {
+    tabbar.classList.remove('hidden');
+  }
+  
+  // 햅틱
+  if (navigator.vibrate) navigator.vibrate(10);
+}
+
+// 체크박스 토글
+function toggleCheck(el) {
+  event.stopPropagation();
+  const check = el.querySelector('.plan-check');
+  check.classList.toggle('checked');
+  if (navigator.vibrate) navigator.vibrate(15);
+}
+
+// 토스트
+let toastTimer;
+function showToast(message) {
+  event.stopPropagation();
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+// 수업 종료
+function finishLesson() {
+  showToast('저장되었습니다 ✓');
+  setTimeout(() => goTo('today'), 1000);
+}
+
+// 타이머 시뮬레이션
+let timerSeconds = 12 * 60 + 34;
+function updateTimer() {
+  if (timerSeconds <= 0) return;
+  timerSeconds--;
+  const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+  const s = (timerSeconds % 60).toString().padStart(2, '0');
+  const display = document.getElementById('timerDisplay');
+  if (display) display.textContent = `${m}:${s}`;
+}
+setInterval(updateTimer, 1000);
+
+// 화면 깨움 (수업 중) — 지원되는 브라우저만
+let wakeLock = null;
+async function requestWakeLock() {
+  if ('wakeLock' in navigator) {
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+    } catch (e) {
+      console.log('Wake Lock 실패:', e);
+    }
+  }
+}
+
+// 시작 모달 닫기
+document.getElementById('startOverlay').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.add('hidden');
+});
+</script>
+
+</body>
+</html>

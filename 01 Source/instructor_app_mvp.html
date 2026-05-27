@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F7F6F2">
+<title>악기 강사 — Phase 1 MVP</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F7F6F2;
+  --bg-tertiary: #F1EFE8;
+  --text-primary: #1A1A19;
+  --text-secondary: #5F5E5A;
+  --text-tertiary: #888780;
+  --color-info: #378ADD;
+  --color-info-bg: #E6F1FB;
+  --color-info-text: #185FA5;
+  --color-success: #1D9E75;
+  --color-success-bg: #E1F5EE;
+  --color-success-text: #0F6E56;
+  --color-warning: #BA7517;
+  --color-warning-bg: #FAEEDA;
+  --color-warning-text: #854F0B;
+  --color-danger: #D85A30;
+  --color-danger-bg: #FAECE7;
+  --color-danger-text: #993C1D;
+  --color-accent: #7F77DD;
+  --color-accent-bg: #EEEDFE;
+  --color-accent-text: #3C3489;
+  --border-default: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.15);
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #1F1F1E;
+    --bg-secondary: #141413;
+    --bg-tertiary: #2C2C2A;
+    --text-primary: #F7F6F2;
+    --text-secondary: #B4B2A9;
+    --text-tertiary: #888780;
+    --border-default: rgba(255,255,255,0.1);
+    --border-strong: rgba(255,255,255,0.2);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+}
+
+#root {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--bg-secondary);
+  position: relative;
+}
+
+button {
+  font-family: inherit; border: none; background: none;
+  cursor: pointer; color: inherit; padding: 0;
+}
+button:active { transform: scale(0.97); transition: transform 0.08s; }
+
+input, select, textarea {
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 15px;
+  width: 100%;
+}
+
+textarea { resize: vertical; min-height: 80px; }
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--color-info);
+}
+
+label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 6px;
+  margin-top: 12px;
+}
+
+/* 헤더 */
+.header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg-secondary);
+  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 0.5px solid var(--border-default);
+  gap: 8px;
+}
+.header-title { font-size: 17px; font-weight: 500; margin: 0; }
+.header-subtitle { font-size: 12px; color: var(--text-secondary); margin: 2px 0 0; }
+.header-back { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-left: -8px; flex-shrink: 0; }
+.header-back i { font-size: 22px; }
+.icon-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; flex-shrink: 0; }
+.icon-btn:active { background: var(--bg-tertiary); }
+.icon-btn i { font-size: 22px; }
+
+/* 화면 */
+.screen-content { padding: 16px; padding-bottom: 100px; }
+
+/* 카드 */
+.card {
+  background: var(--bg-primary);
+  border-radius: 12px;
+  border: 0.5px solid var(--border-default);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 13px; font-weight: 500; margin: 0 0 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.card-title::before {
+  content: ''; width: 4px; height: 14px; border-radius: 2px;
+  background: var(--text-tertiary);
+}
+.card-title.danger::before { background: #D85A30; }
+.card-title.success::before { background: #1D9E75; }
+.card-title.info::before { background: #378ADD; }
+.card-title.accent::before { background: #7F77DD; }
+
+/* 아바타 */
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 500; font-size: 14px; flex-shrink: 0;
+}
+.avatar.sm { width: 36px; height: 36px; font-size: 13px; }
+.avatar.color-0 { background: #EEEDFE; color: #3C3489; }
+.avatar.color-1 { background: #E6F1FB; color: #185FA5; }
+.avatar.color-2 { background: #E1F5EE; color: #0F6E56; }
+.avatar.color-3 { background: #FAEEDA; color: #854F0B; }
+.avatar.color-4 { background: #FAECE7; color: #993C1D; }
+
+/* 메트릭 */
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.metric-card {
+  background: var(--bg-primary); border-radius: 12px;
+  border: 0.5px solid var(--border-default); padding: 12px 14px;
+}
+.metric-label { font-size: 11px; color: var(--text-secondary); margin: 0 0 4px; }
+.metric-value { font-size: 24px; font-weight: 500; margin: 0; line-height: 1; }
+.metric-unit { font-size: 13px; color: var(--text-secondary); font-weight: 400; }
+.metric-sub { font-size: 11px; color: var(--text-tertiary); margin: 4px 0 0; }
+.metric-sub.up { color: #3B6D11; }
+
+/* 막힌 구간 */
+.stuck-card { border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.stuck-card:last-child { margin-bottom: 0; }
+.stuck-card.high { background: var(--color-danger-bg); }
+.stuck-card.medium { background: var(--color-warning-bg); }
+.stuck-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; gap: 8px; }
+.stuck-title { font-size: 13px; font-weight: 500; margin: 0; flex: 1; }
+.stuck-card.high .stuck-title { color: #993C1D; }
+.stuck-card.medium .stuck-title { color: #854F0B; }
+.stuck-tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+.stuck-card.high .stuck-tag { color: #993C1D; background: #F5C4B3; }
+.stuck-card.medium .stuck-tag { color: #854F0B; background: #FAC775; }
+.stuck-desc { font-size: 12px; margin: 0; }
+.stuck-card.high .stuck-desc { color: #712B13; }
+.stuck-card.medium .stuck-desc { color: #633806; }
+
+/* 칩 */
+.chip-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font-size: 12px; padding: 6px 12px; border-radius: 14px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.chip.success { background: var(--color-success-bg); color: var(--color-success-text); }
+.chip.filter { background: var(--bg-tertiary); color: var(--text-secondary); }
+.chip.filter.active { background: var(--text-primary); color: var(--bg-primary); }
+
+/* 플랜 */
+.plan-item {
+  display: flex; gap: 12px; padding: 10px 0;
+  border-bottom: 0.5px solid var(--border-default); align-items: center;
+}
+.plan-item:last-child { border-bottom: none; }
+.plan-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; flex-shrink: 0;
+}
+.plan-num.critical { background: var(--color-info-bg); color: var(--color-info-text); }
+.plan-num.optional { background: var(--bg-tertiary); color: var(--text-secondary); }
+.plan-title { font-size: 14px; font-weight: 500; margin: 0; }
+.plan-desc { font-size: 12px; color: var(--text-secondary); margin: 2px 0 0; line-height: 1.4; }
+
+.plan-check {
+  width: 28px; height: 28px; border-radius: 8px;
+  border: 1.5px solid var(--border-strong); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-primary);
+}
+.plan-check.checked { background: var(--color-info); border-color: var(--color-info); }
+.plan-check i { color: white; font-size: 16px; opacity: 0; }
+.plan-check.checked i { opacity: 1; }
+
+/* 차트 */
+.chart { display: flex; gap: 6px; align-items: flex-end; height: 70px; }
+.chart-bar { flex: 1; text-align: center; }
+.chart-bar-fill { border-radius: 3px 3px 0 0; margin-bottom: 4px; min-height: 2px; transition: height 0.4s ease-out; }
+.chart-bar-label { font-size: 10px; color: var(--text-tertiary); margin: 0; }
+.chart-bar-value { font-size: 10px; color: var(--text-secondary); margin: 0; }
+.chart-bar-value.empty { color: var(--text-tertiary); }
+
+/* 버튼 */
+.sticky-action {
+  position: fixed; bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 480px;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  background: linear-gradient(to top, var(--bg-secondary) 60%, transparent);
+  z-index: 5;
+}
+.btn-primary {
+  width: 100%; height: 52px;
+  background: var(--text-primary); color: var(--bg-primary);
+  font-size: 15px; font-weight: 500; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-primary:disabled { opacity: 0.4; }
+.btn-secondary {
+  width: 100%; height: 44px;
+  background: var(--bg-tertiary); color: var(--text-primary);
+  font-size: 14px; font-weight: 500; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-danger {
+  width: 100%; height: 44px;
+  background: var(--color-danger-bg); color: var(--color-danger-text);
+  font-size: 14px; font-weight: 500; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+/* 탭바 */
+.tabbar {
+  position: fixed; bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 480px;
+  background: var(--bg-primary);
+  border-top: 0.5px solid var(--border-default);
+  padding: 8px 0 calc(8px + var(--safe-bottom));
+  display: flex; z-index: 4;
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 2px; padding: 4px 0;
+  color: var(--text-tertiary);
+}
+.tab-item.active { color: var(--text-primary); }
+.tab-item i { font-size: 22px; }
+.tab-item span { font-size: 10px; font-weight: 500; }
+
+/* Today 영웅 카드 */
+.today-hero {
+  background: var(--bg-primary); border-radius: 16px;
+  border: 0.5px solid var(--border-default);
+  padding: 16px; margin-bottom: 16px;
+}
+.today-hero-label {
+  font-size: 12px; color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+  padding: 4px 10px; border-radius: 8px;
+  font-weight: 500; display: inline-block; margin-bottom: 12px;
+}
+.today-hero-time { font-size: 13px; color: var(--text-secondary); margin: 8px 0 0; }
+.today-warning {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 12px; padding: 8px 10px;
+  background: var(--color-danger-bg); border-radius: 8px;
+  font-size: 12px; color: var(--color-danger-text);
+}
+
+.student-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-primary); border-radius: 12px;
+  border: 0.5px solid var(--border-default);
+  margin-bottom: 8px;
+}
+.student-row-time { font-size: 13px; font-weight: 500; width: 44px; flex-shrink: 0; }
+.student-row-info { flex: 1; min-width: 0; }
+.student-row-name { font-size: 14px; font-weight: 500; margin: 0; }
+.student-row-meta { font-size: 12px; color: var(--text-secondary); margin: 2px 0 0; }
+
+.status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.status-dot.green { background: #1D9E75; }
+.status-dot.yellow { background: #BA7517; }
+.status-dot.red { background: #D85A30; }
+.status-dot.gray { background: #888780; }
+
+.section-title {
+  font-size: 13px; font-weight: 500;
+  color: var(--text-secondary);
+  margin: 20px 0 10px; padding: 0 4px;
+}
+
+.empty-state {
+  text-align: center; padding: 60px 24px;
+}
+.empty-state i { font-size: 48px; color: var(--text-tertiary); }
+.empty-state h3 { font-size: 16px; font-weight: 500; margin: 16px 0 4px; }
+.empty-state p { font-size: 13px; color: var(--text-secondary); margin: 0 0 20px; }
+
+/* 검색바 */
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-tertiary);
+  border-radius: 10px; padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.search-bar i { color: var(--text-tertiary); font-size: 18px; }
+.search-bar input {
+  border: none; background: transparent; padding: 0; font-size: 14px;
+}
+.search-bar input:focus { outline: none; }
+
+/* 수업 모드 */
+.lesson-mode {
+  background: #141413;
+  color: #F7F6F2;
+  min-height: 100vh;
+  padding: calc(var(--safe-top) + 16px) 16px calc(80px + var(--safe-bottom));
+}
+.lesson-mode-timer { text-align: center; padding: 32px 0; }
+.timer-status {
+  font-size: 13px; color: #B4B2A9; margin: 0 0 8px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.timer-status::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  background: #1D9E75; animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.timer-display {
+  font-size: 64px; font-weight: 500; margin: 0;
+  letter-spacing: -2px; font-variant-numeric: tabular-nums;
+}
+.timer-label { font-size: 14px; color: #888780; margin: 4px 0 0; }
+.lesson-mode .card { background: #2C2C2A; border-color: rgba(255,255,255,0.1); }
+.lesson-mode .plan-title { color: #F7F6F2; font-size: 16px; }
+.lesson-mode .plan-desc { color: #B4B2A9; }
+.lesson-mode .card-title { color: #F7F6F2; }
+.lesson-mode .plan-check { background: transparent; border-color: rgba(255,255,255,0.3); }
+.lesson-mode label { color: #B4B2A9; }
+.lesson-mode textarea {
+  background: rgba(255,255,255,0.05); color: #F7F6F2;
+  border-color: rgba(255,255,255,0.15);
+}
+
+.lesson-end-btn {
+  position: fixed; bottom: calc(16px + var(--safe-bottom));
+  left: 50%; transform: translateX(-50%);
+  width: calc(100% - 32px); max-width: 448px; height: 52px;
+  background: #F7F6F2; color: #1A1A19; border-radius: 12px;
+  font-size: 15px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+
+/* 수업 후 */
+.summary-card {
+  background: var(--color-success-bg);
+  border-radius: 12px; padding: 14px; margin-bottom: 12px;
+}
+.summary-card .label {
+  font-size: 11px; color: var(--color-success-text);
+  font-weight: 500; margin: 0 0 6px;
+}
+.summary-card .text {
+  font-size: 14px; color: var(--color-success-text);
+  line-height: 1.5; margin: 0;
+}
+
+.kakao-card {
+  background: #FEE500; border-radius: 12px; padding: 14px; margin-top: 12px;
+}
+.kakao-card .header-row {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+}
+.kakao-card .header-row p {
+  font-size: 12px; font-weight: 500; color: #381E1F; margin: 0;
+}
+.kakao-card .message {
+  background: white; border-radius: 10px; padding: 12px;
+  font-size: 13px; color: #381E1F; line-height: 1.5; margin: 0;
+  white-space: pre-wrap;
+}
+.kakao-card .send-btn {
+  width: 100%; background: #381E1F; color: #FEE500;
+  height: 40px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; margin-top: 10px;
+}
+
+/* 토스트 */
+.toast {
+  position: fixed; bottom: 100px;
+  left: 50%; transform: translateX(-50%);
+  background: rgba(26, 26, 25, 0.95); color: #F7F6F2;
+  padding: 10px 16px; border-radius: 10px;
+  font-size: 13px; z-index: 100;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+/* 시트 모달 */
+.sheet-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 50;
+  display: flex; align-items: flex-end;
+}
+.sheet {
+  background: var(--bg-primary);
+  border-radius: 20px 20px 0 0;
+  width: 100%; max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px calc(20px + var(--safe-bottom));
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slideUp 0.25s ease-out;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border-strong);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+.sheet-title {
+  font-size: 17px; font-weight: 500;
+  margin: 0 0 4px; text-align: center;
+}
+.sheet-subtitle {
+  font-size: 13px; color: var(--text-secondary);
+  margin: 0 0 16px; text-align: center;
+}
+
+/* 폼 */
+.form-section { margin-bottom: 24px; }
+.instrument-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+.instrument-option {
+  background: var(--bg-primary);
+  border: 1.5px solid var(--border-default);
+  border-radius: 12px;
+  padding: 14px 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+}
+.instrument-option.selected {
+  border-color: var(--color-info);
+  background: var(--color-info-bg);
+  color: var(--color-info-text);
+}
+.instrument-option .emoji {
+  font-size: 24px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* fade-in */
+.fade-in { animation: fadeIn 0.2s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useReducer, useRef, createContext, useContext, useMemo } = React;
+
+// ═══════════════════════════════════════════════════════
+// 1. 상수 & 유틸
+// ═══════════════════════════════════════════════════════
+const INSTRUMENTS = {
+  ukulele: { label: '우쿨렐레', emoji: '🎸' },
+  kalimba: { label: '칼림바', emoji: '🎵' },
+  handbell: { label: '핸드벨', emoji: '🔔' },
+  guitar: { label: '기타', emoji: '🎸' },
+  nanta: { label: '난타', emoji: '🥁' },
+  piano: { label: '피아노', emoji: '🎹' },
+};
+
+const STORAGE_KEY = 'instructor_app_v1';
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+const getInitial = (name) => {
+  if (!name) return '?';
+  return name.length >= 2 ? name.slice(-2) : name;
+};
+
+const colorIdx = (str) => {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 5;
+  return h;
+};
+
+const formatTime = (datetime) => {
+  if (!datetime) return '';
+  const d = new Date(datetime);
+  return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+};
+
+const minutesUntil = (datetime) => {
+  if (!datetime) return null;
+  return Math.round((new Date(datetime).getTime() - Date.now()) / 60000);
+};
+
+const formatRelative = (mins) => {
+  if (mins === null) return '';
+  if (mins < 0) return `${Math.abs(mins)}분 지남`;
+  if (mins < 60) return `${mins}분 후 시작`;
+  if (mins < 24*60) return `${Math.floor(mins/60)}시간 ${mins%60}분 후`;
+  return `${Math.floor(mins/(24*60))}일 후`;
+};
+
+// ═══════════════════════════════════════════════════════
+// 2. Mock 데이터
+// ═══════════════════════════════════════════════════════
+const createMockStudents = () => {
+  const now = new Date();
+  const inMinutes = (m) => new Date(now.getTime() + m * 60000).toISOString();
+  
+  return [
+    {
+      id: 's1', name: '김민지', instrument: 'ukulele',
+      startDate: '2024-09-01', totalLessons: 12, currentWeek: 8,
+      nextLesson: { datetime: inMinutes(5), duration: 30 },
+      weeklyPractice: {
+        totalMinutes: 42, targetMinutes: 60, daysActive: 5,
+        daysActiveTrend: 2, accuracy: 78, accuracyTrend: 6,
+        dailyMinutes: [
+          { day: '일', minutes: 5 }, { day: '월', minutes: 0 },
+          { day: '화', minutes: 10 }, { day: '수', minutes: 7 },
+          { day: '목', minutes: 0 }, { day: '금', minutes: 15 },
+          { day: '토', minutes: 5 }
+        ]
+      },
+      currentSongs: [
+        { id: 'song1', title: '아기상어', progressPercent: 60 },
+        { id: 'song2', title: '벚꽃엔딩', progressPercent: 35 }
+      ],
+      stickingPoints: [
+        { id: 'sp1', songTitle: '아기상어', measureRange: '8~10마디',
+          issue: 'G → Em 코드 전환 평균 1.8초 지연', severity: 'high',
+          attemptsTotal: 5, attemptsSuccessful: 1 },
+        { id: 'sp2', songTitle: '벚꽃엔딩', measureRange: '4번째 줄',
+          issue: '스트로크 다운-업 패턴에서 박자 -0.3초', severity: 'medium',
+          attemptsTotal: 8, attemptsSuccessful: 5 }
+      ],
+      strengths: ['C-Am-F 코드 95% 정확도', '박자 안정성 우수', '자세 교정 완료'],
+      recommendedPlan: [
+        { order: 1, title: 'G → Em 전환 집중', durationMinutes: 15,
+          description: '막힌 구간 1번 직접 해소. 메트로놈 BPM 60부터.', priority: 'critical' },
+        { order: 2, title: '아기상어 8~10마디 완주', durationMinutes: 10,
+          description: '전체 곡 X. 어려운 부분만 반복 후 연결.', priority: 'critical' },
+        { order: 3, title: '새 진도 보류 + 마무리', durationMinutes: 5,
+          description: '강점 칭찬 + 다음 주 연습 목표 합의.', priority: 'optional' }
+      ],
+      lessonHistory: []
+    },
+    {
+      id: 's2', name: '박서준', instrument: 'kalimba',
+      startDate: '2024-11-15', totalLessons: 6, currentWeek: 4,
+      nextLesson: { datetime: inMinutes(65), duration: 30 },
+      weeklyPractice: {
+        totalMinutes: 78, targetMinutes: 60, daysActive: 7,
+        daysActiveTrend: 0, accuracy: 92, accuracyTrend: 3,
+        dailyMinutes: [
+          { day: '일', minutes: 12 }, { day: '월', minutes: 10 },
+          { day: '화', minutes: 11 }, { day: '수', minutes: 13 },
+          { day: '목', minutes: 10 }, { day: '금', minutes: 12 },
+          { day: '토', minutes: 10 }
+        ]
+      },
+      currentSongs: [{ id: 's', title: '캐논 변주곡', progressPercent: 80 }],
+      stickingPoints: [],
+      strengths: ['양손 분리 완벽', '꾸준한 연습 7일', '새 곡 도전 의지'],
+      recommendedPlan: [
+        { order: 1, title: '캐논 변주곡 완주', durationMinutes: 15,
+          description: '발표 준비. 처음부터 끝까지 3회 녹음.', priority: 'critical' },
+        { order: 2, title: '새 곡 곡선택', durationMinutes: 15,
+          description: '학생이 좋아하는 곡 3개 중 선택.', priority: 'critical' }
+      ],
+      lessonHistory: []
+    },
+    {
+      id: 's3', name: '이수민', instrument: 'ukulele',
+      startDate: '2024-10-01', totalLessons: 8, currentWeek: 6,
+      nextLesson: { datetime: inMinutes(155), duration: 30 },
+      weeklyPractice: {
+        totalMinutes: 12, targetMinutes: 60, daysActive: 2,
+        daysActiveTrend: -3, accuracy: 60, accuracyTrend: -8,
+        dailyMinutes: [
+          { day: '일', minutes: 0 }, { day: '월', minutes: 0 },
+          { day: '화', minutes: 7 }, { day: '수', minutes: 0 },
+          { day: '목', minutes: 0 }, { day: '금', minutes: 5 },
+          { day: '토', minutes: 0 }
+        ]
+      },
+      currentSongs: [{ id: 's', title: '학교종', progressPercent: 40 }],
+      stickingPoints: [
+        { id: 'sp', songTitle: '학교종', measureRange: '전체',
+          issue: '연습 부족으로 정체. 동기 부여 필요', severity: 'high',
+          attemptsTotal: 2, attemptsSuccessful: 1 }
+      ],
+      strengths: ['손가락 정확도 우수'],
+      recommendedPlan: [
+        { order: 1, title: '학생이 좋아하는 곡 찾기', durationMinutes: 15,
+          description: '연습 동기 회복 우선. K-pop도 OK.', priority: 'critical' },
+        { order: 2, title: '5분 도전 챌린지', durationMinutes: 15,
+          description: '매일 5분만 해도 OK 약속 받기.', priority: 'critical' }
+      ],
+      lessonHistory: []
+    },
+    {
+      id: 's4', name: '최유진', instrument: 'handbell',
+      startDate: '2026-05-20', totalLessons: 0, currentWeek: 1,
+      nextLesson: { datetime: inMinutes(245), duration: 45 },
+      weeklyPractice: {
+        totalMinutes: 0, targetMinutes: 30, daysActive: 0,
+        daysActiveTrend: 0, accuracy: 0, accuracyTrend: 0,
+        dailyMinutes: ['일','월','화','수','목','금','토'].map(d => ({day:d, minutes:0}))
+      },
+      currentSongs: [],
+      stickingPoints: [],
+      strengths: [],
+      recommendedPlan: [
+        { order: 1, title: '환영 인사 + 자기 소개', durationMinutes: 10,
+          description: '신규 학생. 친근하게 시작.', priority: 'critical' },
+        { order: 2, title: '핸드벨 잡는 법', durationMinutes: 20,
+          description: '기본 자세 + 첫 소리 내기.', priority: 'critical' },
+        { order: 3, title: '간단한 곡 시연', durationMinutes: 15,
+          description: '학생 흥미 유발 목표.', priority: 'critical' }
+      ],
+      lessonHistory: []
+    },
+    {
+      id: 's5', name: '정하준', instrument: 'guitar',
+      startDate: '2024-08-10', totalLessons: 18, currentWeek: 14,
+      nextLesson: { datetime: new Date(now.getTime() + 24*60*60000).toISOString(), duration: 60 },
+      weeklyPractice: {
+        totalMinutes: 95, targetMinutes: 90, daysActive: 6,
+        daysActiveTrend: 1, accuracy: 85, accuracyTrend: 2,
+        dailyMinutes: [
+          { day: '일', minutes: 20 }, { day: '월', minutes: 15 },
+          { day: '화', minutes: 18 }, { day: '수', minutes: 0 },
+          { day: '목', minutes: 12 }, { day: '금', minutes: 15 },
+          { day: '토', minutes: 15 }
+        ]
+      },
+      currentSongs: [
+        { id: 's1', title: '로망스', progressPercent: 70 },
+        { id: 's2', title: 'Wonderwall', progressPercent: 50 }
+      ],
+      stickingPoints: [
+        { id: 'sp', songTitle: '로망스', measureRange: '바레 코드',
+          issue: 'F 바레 코드 클린톤 미달', severity: 'medium',
+          attemptsTotal: 10, attemptsSuccessful: 6 }
+      ],
+      strengths: ['리듬감 우수', '독학 의지 강함'],
+      recommendedPlan: [
+        { order: 1, title: '바레 코드 강화', durationMinutes: 20,
+          description: 'F → B 전환 집중.', priority: 'critical' },
+        { order: 2, title: '로망스 후반부', durationMinutes: 25,
+          description: '8마디씩 끊어서 연습.', priority: 'critical' },
+        { order: 3, title: 'Wonderwall 도전', durationMinutes: 15,
+          description: '학생이 원함. 즐기게.', priority: 'optional' }
+      ],
+      lessonHistory: []
+    }
+  ];
+};
+
+// ═══════════════════════════════════════════════════════
+// 3. Storage
+// ═══════════════════════════════════════════════════════
+const loadState = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch { return null; }
+};
+
+const saveState = (state) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      students: state.students,
+      version: 1
+    }));
+  } catch (e) { console.warn('localStorage 저장 실패', e); }
+};
+
+// ═══════════════════════════════════════════════════════
+// 4. Reducer
+// ═══════════════════════════════════════════════════════
+const initialState = {
+  students: [],
+  view: { name: 'today', params: {} },
+  history: [],
+  currentLesson: null,
+  toast: null,
+};
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'INIT': {
+      const persisted = loadState();
+      return {
+        ...state,
+        students: persisted?.students || createMockStudents()
+      };
+    }
+    case 'NAVIGATE': {
+      const newHistory = [...state.history];
+      if (state.view.name !== action.view.name || JSON.stringify(state.view.params) !== JSON.stringify(action.view.params)) {
+        newHistory.push(state.view);
+      }
+      return { ...state, view: action.view, history: newHistory };
+    }
+    case 'BACK': {
+      if (state.history.length === 0) {
+        return { ...state, view: { name: 'today', params: {} } };
+      }
+      const prev = state.history[state.history.length - 1];
+      return {
+        ...state,
+        view: prev,
+        history: state.history.slice(0, -1)
+      };
+    }
+    case 'ADD_STUDENT': {
+      return { ...state, students: [...state.students, action.student] };
+    }
+    case 'UPDATE_STUDENT': {
+      return {
+        ...state,
+        students: state.students.map(s =>
+          s.id === action.student.id ? action.student : s
+        )
+      };
+    }
+    case 'DELETE_STUDENT': {
+      return {
+        ...state,
+        students: state.students.filter(s => s.id !== action.id)
+      };
+    }
+    case 'START_LESSON': {
+      return {
+        ...state,
+        currentLesson: {
+          studentId: action.studentId,
+          startTime: Date.now(),
+          completedItems: {},
+          notes: ''
+        }
+      };
+    }
+    case 'TOGGLE_LESSON_ITEM': {
+      if (!state.currentLesson) return state;
+      return {
+        ...state,
+        currentLesson: {
+          ...state.currentLesson,
+          completedItems: {
+            ...state.currentLesson.completedItems,
+            [action.itemOrder]: !state.currentLesson.completedItems[action.itemOrder]
+          }
+        }
+      };
+    }
+    case 'UPDATE_LESSON_NOTES': {
+      if (!state.currentLesson) return state;
+      return {
+        ...state,
+        currentLesson: { ...state.currentLesson, notes: action.notes }
+      };
+    }
+    case 'END_LESSON': {
+      if (!state.currentLesson) return state;
+      const student = state.students.find(s => s.id === state.currentLesson.studentId);
+      if (!student) return state;
+      
+      const lessonRecord = {
+        id: uid(),
+        date: new Date().toISOString(),
+        durationActual: Math.round((Date.now() - state.currentLesson.startTime) / 60000),
+        summary: action.summary || '수업 진행',
+        itemsCompleted: Object.keys(state.currentLesson.completedItems)
+          .filter(k => state.currentLesson.completedItems[k])
+          .map(k => student.recommendedPlan[parseInt(k)]?.title)
+          .filter(Boolean),
+        notes: state.currentLesson.notes,
+      };
+      
+      return {
+        ...state,
+        students: state.students.map(s =>
+          s.id === student.id 
+            ? { 
+                ...s, 
+                totalLessons: s.totalLessons + 1,
+                lessonHistory: [lessonRecord, ...s.lessonHistory] 
+              }
+            : s
+        ),
+        currentLesson: null,
+      };
+    }
+    case 'RESET_DATA': {
+      localStorage.removeItem(STORAGE_KEY);
+      return { ...state, students: createMockStudents() };
+    }
+    case 'SHOW_TOAST': {
+      return { ...state, toast: action.message };
+    }
+    case 'HIDE_TOAST': {
+      return { ...state, toast: null };
+    }
+    default: return state;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// 5. Context
+// ═══════════════════════════════════════════════════════
+const AppCtx = createContext();
+const useApp = () => useContext(AppCtx);
+
+// ═══════════════════════════════════════════════════════
+// 6. 공통 컴포넌트
+// ═══════════════════════════════════════════════════════
+function Avatar({ name, size = 'md' }) {
+  const initial = getInitial(name);
+  const cls = `avatar ${size === 'sm' ? 'sm' : ''} color-${colorIdx(name)}`;
+  return <div className={cls}>{initial}</div>;
+}
+
+function ScreenHeader({ title, subtitle, onBack, right }) {
+  return (
+    <header className="header">
+      {onBack ? (
+        <button className="header-back" onClick={onBack} aria-label="뒤로">
+          <i className="ti ti-chevron-left"></i>
+        </button>
+      ) : <div style={{width: 4}}></div>}
+      <div style={{flex: 1, minWidth: 0}}>
+        <p className="header-title" style={{overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{title}</p>
+        {subtitle && <p className="header-subtitle">{subtitle}</p>}
+      </div>
+      {right || <div style={{width: 36}}></div>}
+    </header>
+  );
+}
+
+function BottomTabBar({ active, onSelect, hidden }) {
+  if (hidden) return null;
+  const tabs = [
+    { key: 'today', icon: 'ti-home', label: '오늘' },
+    { key: 'students', icon: 'ti-users', label: '학생' },
+    { key: 'history', icon: 'ti-chart-bar', label: '기록' },
+    { key: 'settings', icon: 'ti-settings', label: '설정' },
+  ];
+  return (
+    <nav className="tabbar">
+      {tabs.map(t => (
+        <button
+          key={t.key}
+          className={`tab-item ${active === t.key ? 'active' : ''}`}
+          onClick={() => onSelect(t.key)}
+        >
+          <i className={`ti ${t.icon}`}></i>
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function Toast() {
+  const { state, dispatch } = useApp();
+  useEffect(() => {
+    if (state.toast) {
+      const t = setTimeout(() => dispatch({ type: 'HIDE_TOAST' }), 1800);
+      return () => clearTimeout(t);
+    }
+  }, [state.toast]);
+  return <div className={`toast ${state.toast ? 'show' : ''}`}>{state.toast}</div>;
+}
+
+function EmptyState({ icon = 'ti-mood-empty', title, subtitle, cta, onCta }) {
+  return (
+    <div className="empty-state">
+      <i className={`ti ${icon}`}></i>
+      <h3>{title}</h3>
+      {subtitle && <p>{subtitle}</p>}
+      {cta && <button className="btn-primary" style={{maxWidth: 240}} onClick={onCta}>{cta}</button>}
+    </div>
+  );
+}
+
+function Sheet({ open, onClose, title, subtitle, children }) {
+  if (!open) return null;
+  return (
+    <div className="sheet-overlay" onClick={onClose}>
+      <div className="sheet" onClick={e => e.stopPropagation()}>
+        <div className="sheet-handle"></div>
+        {title && <p className="sheet-title">{title}</p>}
+        {subtitle && <p className="sheet-subtitle">{subtitle}</p>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function getStudentStatus(student) {
+  if (!student.weeklyPractice) return 'gray';
+  const { daysActive, accuracy } = student.weeklyPractice;
+  if (daysActive >= 5 && accuracy >= 75) return 'green';
+  if (daysActive <= 2 || accuracy < 60) return 'red';
+  return 'yellow';
+}
+
+function getStudentSummary(student) {
+  const { daysActive, accuracy } = student.weeklyPractice || {};
+  if (student.totalLessons === 0) return '신규 학생 · 첫 수업';
+  if (daysActive >= 5) return '연습 잘함';
+  if (daysActive <= 2) return `${7 - daysActive}일째 연습 부족`;
+  if (accuracy < 60) return '정확도 떨어짐';
+  return '꾸준히 진행 중';
+}
+
+// ═══════════════════════════════════════════════════════
+// 7. Today 화면
+// ═══════════════════════════════════════════════════════
+function TodayScreen() {
+  const { state, dispatch } = useApp();
+  
+  const todayStudents = useMemo(() => {
+    const now = Date.now();
+    const startOfDay = new Date(); startOfDay.setHours(0,0,0,0);
+    const endOfDay = new Date(); endOfDay.setHours(23,59,59,999);
+    
+    return state.students
+      .filter(s => s.nextLesson && 
+        new Date(s.nextLesson.datetime) >= startOfDay &&
+        new Date(s.nextLesson.datetime) <= endOfDay)
+      .sort((a, b) => new Date(a.nextLesson.datetime) - new Date(b.nextLesson.datetime));
+  }, [state.students]);
+  
+  const nextStudent = todayStudents[0];
+  const restOfToday = todayStudents.slice(1);
+  
+  const ukuleleStuck = useMemo(() => {
+    const ukuleleStudents = state.students.filter(s => s.instrument === 'ukulele');
+    const withStuck = ukuleleStudents.filter(s => s.stickingPoints?.length > 0);
+    if (ukuleleStudents.length >= 2 && withStuck.length >= ukuleleStudents.length * 0.6) {
+      return { total: ukuleleStudents.length, withIssue: withStuck.length };
+    }
+    return null;
+  }, [state.students]);
+  
+  return (
+    <div className="fade-in">
+      <ScreenHeader 
+        title="안녕하세요, 강사님 ☀️"
+        subtitle={`오늘 ${todayStudents.length}개의 수업이 있어요`}
+        right={
+          <button className="icon-btn" onClick={() => dispatch({ type: 'SHOW_TOAST', message: '알림 곧 도입 예정' })}>
+            <i className="ti ti-bell"></i>
+          </button>
+        }
+      />
+      
+      <div className="screen-content">
+        {nextStudent ? (
+          <div className="today-hero" onClick={() => dispatch({ type: 'NAVIGATE', view: { name: 'detail', params: { id: nextStudent.id }}})}>
+            <span className="today-hero-label">
+              <i className="ti ti-clock" style={{verticalAlign:'-2px'}}></i> {formatRelative(minutesUntil(nextStudent.nextLesson.datetime))}
+            </span>
+            <div style={{display:'flex', alignItems:'center', gap:12}}>
+              <Avatar name={nextStudent.name} />
+              <div>
+                <p style={{fontWeight:500, fontSize:15, margin:0}}>{nextStudent.name} · {INSTRUMENTS[nextStudent.instrument]?.label}</p>
+                <p style={{fontSize:12, color:'var(--text-secondary)', margin:'2px 0 0'}}>
+                  {nextStudent.currentWeek}주차 · {nextStudent.totalLessons}회 차 수업
+                </p>
+              </div>
+            </div>
+            <p className="today-hero-time">
+              {formatTime(nextStudent.nextLesson.datetime)} · {nextStudent.nextLesson.duration}분
+            </p>
+            {nextStudent.stickingPoints?.length > 0 && (
+              <div className="today-warning">
+                <i className="ti ti-alert-triangle"></i>
+                <span>막힌 구간 {nextStudent.stickingPoints.length}개 · 연습 {Math.round((nextStudent.weeklyPractice.totalMinutes / nextStudent.weeklyPractice.targetMinutes) * 100)}% 완료</span>
+              </div>
+            )}
+            <div style={{display:'flex', gap:8, marginTop:12}}>
+              <div style={{flex:1, background:'var(--bg-tertiary)', borderRadius:8, padding:10, textAlign:'center'}}>
+                <p style={{fontSize:11, color:'var(--text-tertiary)', margin:0}}>연습일</p>
+                <p style={{fontSize:16, fontWeight:500, margin:'2px 0 0'}}>{nextStudent.weeklyPractice.daysActive}/7</p>
+              </div>
+              <div style={{flex:1, background:'var(--bg-tertiary)', borderRadius:8, padding:10, textAlign:'center'}}>
+                <p style={{fontSize:11, color:'var(--text-tertiary)', margin:0}}>정확도</p>
+                <p style={{fontSize:16, fontWeight:500, margin:'2px 0 0'}}>{nextStudent.weeklyPractice.accuracy}%</p>
+              </div>
+              <div style={{flex:1, background:'var(--bg-tertiary)', borderRadius:8, padding:10, textAlign:'center'}}>
+                <p style={{fontSize:11, color:'var(--text-tertiary)', margin:0}}>진행곡</p>
+                <p style={{fontSize:16, fontWeight:500, margin:'2px 0 0'}}>{nextStudent.currentSongs?.length || 0}곡</p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <EmptyState
+            icon="ti-coffee"
+            title="오늘은 수업이 없어요"
+            subtitle="학생 다음 수업을 확인해보세요"
+            cta="학생 목록 보기"
+            onCta={() => dispatch({ type: 'NAVIGATE', view: { name: 'students' }})}
+          />
+        )}
+        
+        {restOfToday.length > 0 && <p className="section-title">오늘 남은 수업</p>}
+        
+        {restOfToday.map(s => (
+          <div 
+            key={s.id} 
+            className="student-row"
+            onClick={() => dispatch({ type: 'NAVIGATE', view: { name: 'detail', params: { id: s.id }}})}
+          >
+            <p className="student-row-time">{formatTime(s.nextLesson.datetime)}</p>
+            <Avatar name={s.name} size="sm" />
+            <div className="student-row-info">
+              <p className="student-row-name">{s.name} · {INSTRUMENTS[s.instrument]?.label}</p>
+              <p className="student-row-meta">{getStudentSummary(s)}</p>
+            </div>
+            <div className={`status-dot ${getStudentStatus(s)}`}></div>
+          </div>
+        ))}
+        
+        {ukuleleStuck && (
+          <div style={{background:'var(--color-accent-bg)', borderRadius:12, padding:14, marginTop:16}}>
+            <p style={{fontSize:13, fontWeight:500, color:'var(--color-accent-text)', margin:'0 0 6px', display:'flex', alignItems:'center', gap:4}}>
+              <i className="ti ti-bulb"></i> 이번 주 인사이트
+            </p>
+            <p style={{fontSize:13, color:'var(--color-accent-text)', margin:0, lineHeight:1.4}}>
+              우쿨렐레 학생 <strong>{ukuleleStuck.total}명 중 {ukuleleStuck.withIssue}명</strong>이 코드 전환에서 막혔어요. 공통 처방을 검토해볼까요?
+            </p>
+            <button 
+              style={{background:'var(--color-accent)', color:'white', padding:'8px 14px', borderRadius:8, fontSize:12, fontWeight:500, marginTop:10}}
+              onClick={() => dispatch({ type: 'SHOW_TOAST', message: '곧 도입 예정입니다' })}
+            >
+              공통 처방 보기 →
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// 8. 학생 목록 화면
+// ═══════════════════════════════════════════════════════
+function StudentsScreen() {
+  const { state, dispatch } = useApp();
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all');
+  
+  const filteredStudents = useMemo(() => {
+    let s = state.students;
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      s = s.filter(x => x.name.toLowerCase().includes(q) || INSTRUMENTS[x.instrument]?.label.toLowerCase().includes(q));
+    }
+    if (filter !== 'all') {
+      s = s.filter(x => x.instrument === filter);
+    }
+    return s.sort((a,b) => a.name.localeCompare(b.name, 'ko'));
+  }, [state.students, search, filter]);
+  
+  const instrumentsInUse = useMemo(() => {
+    const set = new Set(state.students.map(s => s.instrument));
+    return Array.from(set);
+  }, [state.students]);
+  
+  return (
+    <div className="fade-in">
+      <ScreenHeader
+        title={`학생 ${state.students.length}명`}
+        right={
+          <button 
+            className="icon-btn"
+            onClick={() => dispatch({ type: 'NAVIGATE', view: { name: 'studentForm', params: {} }})}
+          >
+            <i className="ti ti-plus"></i>
+          </button>
+        }
+      />
+      
+      <div className="screen-content">
+        <div className="search-bar">
+          <i className="ti ti-search"></i>
+          <input
+            placeholder="이름, 악기로 검색"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </div>
+        
+        {instrumentsInUse.length > 1 && (
+          <div className="chip-group" style={{marginBottom:12, overflowX:'auto', flexWrap:'nowrap', paddingBottom:4}}>
+            <span 
+              className={`chip filter ${filter === 'all' ? 'active' : ''}`}
+              onClick={() => setFilter('all')}
+            >전체</span>
+            {instrumentsInUse.map(i => (
+              <span 
+                key={i}
+                className={`chip filter ${filter === i ? 'active' : ''}`}
+                onClick={() => setFilter(i)}
+              >{INSTRUMENTS[i]?.label || i}</span>
+            ))}
+          </div>
+        )}
+        
+        {filteredStudents.length === 0 ? (
+          search || filter !== 'all' ? (
+            <EmptyState 
+              icon="ti-search-off"
+              title="검색 결과 없음"
+              subtitle="다른 검색어를 시도해보세요"
+            />
+          ) : (
+            <EmptyState
+              icon="ti-users-plus"
+              title="아직 학생이 없어요"
+              subtitle="첫 학생을 추가해보세요"
+              cta="학생 추가"
+              onCta={() => dispatch({ type: 'NAVIGATE', view: { name: 'studentForm', params: {} }})}
+            />
+          )
+        ) : (
+          filteredStudents.map(s => {
+            const nextMins = s.nextLesson ? minutesUntil(s.nextLesson.datetime) : null;
+            return (
+              <div 
+                key={s.id}
+                className="student-row"
+                onClick={() => dispatch({ type: 'NAVIGATE', view: { name: 'detail', params: { id: s.id }}})}
+              >
+                <Avatar name={s.name} />
+                <div className="student-row-info">
+                  <p className="student-row-name">{s.name} · {INSTRUMENTS[s.instrument]?.label}</p>
+                  <p className="student-row-meta">
+                    {s.currentWeek}주차 · {nextMins !== null ? formatRelative(nextMins) : '수업 없음'}
+                  </p>
+                </div>
+                <div className={`status-dot ${getStudentStatus(s)}`}></div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// 9. 학생 추가/편집 폼
+// ═══════════════════════════════════════════════════════
+function StudentFormScreen({ studentId }) {
+  const { state, dispatch } = useApp();
+  const existing = studentId ? state.students.find(s => s.id === studentId) : null;
+  
+  const [name, setName] = useState(existing?.name || '');
+  const [instrument, setInstrument] = useState(existing?.instrument || 'ukulele');
+  const [lessonDate, setLessonDate] = useState(
+    existing?.nextLesson ? existing.nextLesson.datetime.slice(0,16) : ''
+  );
+  const [duration, setDuration] = useState(existing?.nextLesson?.duration || 30);
+  
+  const valid = name.trim().length > 0;
+  
+  const handleSave = () => {
+    if (!valid) return;
+    
+    if (existing) {
+      dispatch({
+        type: 'UPDATE_STUDENT',
+        student: {
+          ...existing,
+          name: name.trim(),
+          instrument,
+          nextLesson: lessonDate ? { datetime: new Date(lessonDate).toISOString(), duration } : null,
+        }
+      });
+      dispatch({ type: 'SHOW_TOAST', message: '학생 정보가 수정되었어요' });
+    } else {
+      const newStudent = {
+        id: uid(),
+        name: name.trim(),
+        instrument,
+        startDate: new Date().toISOString().slice(0,10),
+        totalLessons: 0,
+        currentWeek: 1,
+        nextLesson: lessonDate ? { datetime: new Date(lessonDate).toISOString(), duration } : null,
+        weeklyPractice: {
+          totalMinutes: 0, targetMinutes: 30, daysActive: 0,
+          daysActiveTrend: 0, accuracy: 0, accuracyTrend: 0,
+          dailyMinutes: ['일','월','화','수','목','금','토'].map(d => ({day:d, minutes:0}))
+        },
+        currentSongs: [],
+        stickingPoints: [],
+        strengths: [],
+        recommendedPlan: [
+          { order: 1, title: '첫 수업 - 인사 + 자기 소개', durationMinutes: 10,
+            description: '편안한 분위기로 시작', priority: 'critical' },
+          { order: 2, title: `${INSTRUMENTS[instrument]?.label} 기본 자세`, durationMinutes: 15,
+            description: '잡는 법, 자세 교정', priority: 'critical' },
+          { order: 3, title: '첫 음 도전', durationMinutes: 5,
+            description: '성취감 + 다음 수업 약속', priority: 'critical' }
+        ],
+        lessonHistory: []
+      };
+      dispatch({ type: 'ADD_STUDENT', student: newStudent });
+      dispatch({ type: 'SHOW_TOAST', message: `${name} 학생이 추가되었어요 🎵` });
+    }
+    
+    dispatch({ type: 'BACK' });
+  };
+  
+  const handleDelete = () => {
+    if (!existing) return;
+    if (confirm(`${existing.name} 학생을 삭제하시겠어요? 모든 기록이 사라집니다.`)) {
+      dispatch({ type: 'DELETE_STUDENT', id: existing.id });
+      dispatch({ type: 'SHOW_TOAST', message: '학생이 삭제되었어요' });
+      dispatch({ type: 'NAVIGATE', view: { name: 'students' }});
+    }
+  };
+  
+  return (
+    <div className="fade-in">
+      <ScreenHeader 
+        title={existing ? '학생 정보 수정' : '학생 추가'}
+        onBack={() => dispatch({ type: 'BACK' })}
+      />
+      
+      <div className="screen-content">
+        <div className="form-section">
+          <label>이름</label>
+          <input 
+            placeholder="예: 김민지"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            autoFocus={!existing}
+          />
+        </div>
+        
+        <div className="form-section">
+          <label>악기</label>
+          <div className="instrument-grid">
+            {Object.entries(INSTRUMENTS).map(([key, val]) => (
+              <button
+                key={key}
+                className={`instrument-option ${instrument === key ? 'selected' : ''}`}
+                onClick={() => setInstrument(key)}
+                type="button"
+              >
+                <span className="emoji">{val.emoji}</span>
+                {val.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        
+        <div className="form-section">
+          <label>다음 수업 일시 (선택)</label>
+          <input 
+            type="datetime-local"
+            value={lessonDate}
+            onChange={e => setLessonDate(e.target.value)}
+          />
+          {lessonDate && (
+            <>
+              <label>수업 시간</label>
+              <select value={duration} onChange={e => setDuration(parseInt(e.target.value))}>
+                <option value={30}>30분</option>
+                <option value={45}>45분</option>
+                <option value={60}>60분</option>
+                <option value={90}>90분</option>
+              </select>
+            </>
+          )}
+        </div>
+        
+        {existing && (
+          <button className="btn-danger" style={{marginTop:24}} onClick={handleDelete}>
+            <i className="ti ti-trash"></i> 학생 삭제
+          </button>
+        )}
+      </div>
+      
+      <div className="sticky-action">
+        <button 
+          className="btn-primary"
+          onClick={handleSave}
+          disabled={!valid}
+        >
+          {existing ? '저장하기' : '학생 추가'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// 10. 학생 상세 (대시보드)
+// ═══════════════════════════════════════════════════════
+function StudentDetailScreen({ studentId }) {
+  const { state, dispatch } = useApp();
+  const student = state.students.find(s => s.id === studentId);
+  const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+  
+  if (!student) {
+    return (
+      <div>
+        <ScreenHeader title="학생 정보" onBack={() => dispatch({ type: 'BACK' })} />
+        <EmptyState title="학생을 찾을 수 없어요" />
+      </div>
+    );
+  }
+  
+  const { weeklyPractice, currentSongs, stickingPoints, strengths, recommendedPlan } = student;
+  const nextMins = student.nextLesson ? minutesUntil(student.nextLesson.datetime) : null;
+  const maxBar = Math.max(...(weeklyPractice?.dailyMinutes?.map(d => d.minutes) || [1]), 1);
+  
+  return (
+    <div className="fade-in">
+      <ScreenHeader 
+        title={student.name}
+        subtitle={`${INSTRUMENTS[student.instrument]?.label} · ${student.currentWeek}주차`}
+        onBack={() => dispatch({ type: 'BACK' })}
+        right={
+          <button className="icon-btn" onClick={() => setMoreSheetOpen(true)}>
+            <i className="ti ti-dots-vertical"></i>
+          </button>
+        }
+      />
+      
+      <div className="screen-content">
+        {student.nextLesson && nextMins !== null && nextMins < 24*60 && (
+          <div className="card" style={{background:'var(--color-warning-bg)', borderColor:'transparent'}}>
+            <div style={{display:'flex', alignItems:'center', justifyContent:'space-between'}}>
+              <div>
+                <p style={{fontSize:12, color:'var(--color-warning-text)', margin:0, fontWeight:500}}>다음 수업</p>
+                <p style={{fontSize:16, fontWeight:500, margin:'2px 0 0', color:'var(--color-warning-text)'}}>
+                  {formatTime(student.nextLesson.datetime)} ({formatRelative(nextMins)})
+                </p>
+              </div>
+              <i className="ti ti-clock" style={{fontSize:28, color:'var(--color-warning-text)'}}></i>
+            </div>
+          </div>
+        )}
+        
+        <div className="metric-grid">
+          <div className="metric-card">
+            <p className="metric-label">연습 시간</p>
+            <p className="metric-value">{weeklyPractice.totalMinutes}<span className="metric-unit">분</span></p>
+            <p className="metric-sub">목표 {weeklyPractice.targetMinutes}분 · {Math.round(weeklyPractice.totalMinutes/weeklyPractice.targetMinutes*100)}%</p>
+          </div>
+          <div className="metric-card">
+            <p className="metric-label">연습일</p>
+            <p className="metric-value">{weeklyPractice.daysActive}<span className="metric-unit">/7일</span></p>
+            <p className={`metric-sub ${weeklyPractice.daysActiveTrend > 0 ? 'up' : ''}`}>
+              {weeklyPractice.daysActiveTrend > 0 ? `↑ 지난주 +${weeklyPractice.daysActiveTrend}일` : 
+               weeklyPractice.daysActiveTrend < 0 ? `↓ 지난주 ${weeklyPractice.daysActiveTrend}일` : '지난주와 같음'}
+            </p>
+          </div>
+          <div className="metric-card">
+            <p className="metric-label">정확도</p>
+            <p className="metric-value">{weeklyPractice.accuracy}<span className="metric-unit">%</span></p>
+            <p className={`metric-sub ${weeklyPractice.accuracyTrend > 0 ? 'up' : ''}`}>
+              {weeklyPractice.accuracyTrend > 0 ? `↑ 지난주 +${weeklyPractice.accuracyTrend}%` :
+               weeklyPractice.accuracyTrend < 0 ? `↓ 지난주 ${weeklyPractice.accuracyTrend}%` : '변화 없음'}
+            </p>
+          </div>
+          <div className="metric-card">
+            <p className="metric-label">진행 곡</p>
+            <p className="metric-value">{currentSongs.length}<span className="metric-unit">곡</span></p>
+            <p className="metric-sub">{currentSongs.map(s => s.title).join(', ') || '아직 없음'}</p>
+          </div>
+        </div>
+        
+        {stickingPoints.length > 0 && (
+          <div className="card">
+            <p className="card-title danger">막힌 구간 <span style={{fontWeight:400, color:'var(--text-tertiary)', fontSize:11, marginLeft:4}}>이번 주 분석</span></p>
+            {stickingPoints.map(sp => (
+              <div key={sp.id} className={`stuck-card ${sp.severity}`}>
+                <div className="stuck-head">
+                  <p className="stuck-title">{sp.songTitle} · {sp.measureRange}</p>
+                  <span className="stuck-tag">{sp.attemptsTotal}회 시도 · {sp.attemptsSuccessful}회 성공</span>
+                </div>
+                <p className="stuck-desc">{sp.issue}</p>
+              </div>
+            ))}
+          </div>
+        )}
+        
+        {strengths.length > 0 && (
+          <div className="card">
+            <p className="card-title success">강점</p>
+            <div className="chip-group">
+              {strengths.map((s, i) => (
+                <span key={i} className="chip success">
+                  <i className="ti ti-check"></i> {s}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+        
+        {recommendedPlan.length > 0 && (
+          <div className="card">
+            <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:8}}>
+              <p className="card-title info" style={{margin:0}}>오늘 수업 추천 플랜</p>
+              <span style={{fontSize:11, color:'var(--color-info-text)', background:'var(--color-info-bg)', padding:'3px 8px', borderRadius:10, fontWeight:500}}>AI 제안</span>
+            </div>
+            {recommendedPlan.map(item => (
+              <div key={item.order} className="plan-item">
+                <div className={`plan-num ${item.priority}`}>{item.order}</div>
+                <div style={{flex:1}}>
+                  <p className="plan-title">{item.title} ({item.durationMinutes}분)</p>
+                  <p className="plan-desc">{item.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        
+        <div className="card">
+          <p className="card-title">주간 연습 패턴</p>
+          <div className="chart">
+            {weeklyPractice.dailyMinutes.map((d, i) => {
+              const height = d.minutes > 0 ? Math.max((d.minutes / maxBar) * 100, 5) : 2;
+              const colors = ['#B5D4F4', '#B5D4F4', '#378ADD', '#B5D4F4', '#B5D4F4', '#185FA5', '#B5D4F4'];
+              return (
+                <div key={i} className="chart-bar">
+                  <div className="chart-bar-fill" style={{
+                    height: `${height}%`,
+                    background: d.minutes > 0 ? colors[i] : 'var(--bg-tertiary)'
+                  }}></div>
+                  <p className="chart-bar-label">{d.day}</p>
+                  <p className={`chart-bar-value ${d.minutes === 0 ? 'empty' : ''}`}>
+                    {d.minutes > 0 ? `${d.minutes}분` : '-'}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        
+        {student.lessonHistory.length > 0 && (
+          <div className="card">
+            <p className="card-title">최근 수업 ({student.lessonHistory.length})</p>
+            {student.lessonHistory.slice(0, 3).map(h => (
+              <div key={h.id} style={{padding:'10px 0', borderBottom:'0.5px solid var(--border-default)'}}>
+                <p style={{fontSize:13, fontWeight:500, margin:0}}>{new Date(h.date).toLocaleDateString('ko-KR')} · {h.durationActual}분</p>
+                <p style={{fontSize:12, color:'var(--text-secondary)', margin:'4px 0 0', lineHeight:1.4}}>{h.summary}</p>
+                {h.itemsCompleted.length > 0 && (
+                  <p style={{fontSize:11, color:'var(--text-tertiary)', margin:'4px 0 0'}}>
+                    완료: {h.itemsCompleted.join(', ')}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        
+        <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginTop:12}}>
+          <button className="btn-secondary" onClick={() => dispatch({ type:'SHOW_TOAST', message:'영상 추천 곧 도입' })}>
+            <i className="ti ti-video"></i> 영상 추천
+          </button>
+          <button className="btn-secondary" onClick={() => dispatch({ type:'SHOW_TOAST', message:'메시지 곧 도입' })}>
+            <i className="ti ti-message"></i> 메시지
+          </button>
+        </div>
+      </div>
+      
+      <div className="sticky-action">
+        <button 
+          className="btn-primary"
+          onClick={() => {
+            dispatch({ type: 'START_LESSON', studentId: student.id });
+            dispatch({ type: 'NAVIGATE', view: { name: 'lesson', params: { id: student.id }}});
+          }}
+        >
+          <i className="ti ti-player-play"></i> 수업 시작하기
+        </button>
+      </div>
+      
+      <Sheet open={moreSheetOpen} onClose={() => setMoreSheetOpen(false)} title="옵션">
+        <button 
+          className="btn-secondary"
+          style={{marginBottom:8}}
+          onClick={() => {
+            setMoreSheetOpen(false);
+            dispatch({ type: 'NAVIGATE', view: { name: 'studentForm', params: { id: student.id }}});
+          }}
+        >
+          <i className="ti ti-edit"></i> 학생 정보 수정
+        </button>
+        <button className="btn-secondary" onClick={() => setMoreSheetOpen(false)}>닫기</button>
+      </Sheet>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// 11. 수업 중 모드
+// ═══════════════════════════════════════════════════════
+function LessonModeScreen({ studentId }) {
+  const { state, dispatch } = useApp();
+  const student = state.students.find(s => s.id === studentId);
+  const [elapsed, setElapsed] = useState(0);
+  const [endSheetOpen, setEndSheetOpen] = useState(false);
+  
+  useEffect(() => {
+    if (!state.currentLesson) return;
+    const tick = () => setElapsed(Math.round((Date.now() - state.currentLesson.startTime) / 1000));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [state.currentLesson]);
+  
+  // Wake lock
+  useEffect(() => {
+    let wakeLock = null;
+    if ('wakeLock' in navigator) {
+      navigator.wakeLock.request('screen').then(w => wakeLock = w).catch(() => {});
+    }
+    return () => { if (wakeLock) wakeLock.release().catch(() => {}); };
+  }, []);
+  
+  if (!student || !state.currentLesson) {
+    dispatch({ type: 'NAVIGATE', view: { name: 'today' }});
+    return null;
+  }
+  
+  const targetMinutes = student.nextLesson?.duration || 30;
+  const remainSec = targetMinutes * 60 - elapsed;
+  const m = Math.floor(Math.abs(remainSec) / 60).toString().padStart(2,'0');
+  const s = (Math.abs(remainSec) % 60).toString().padStart(2,'0');
+  const overtime = remainSec < 0;
+  
+  return (
+    <div className="lesson-mode">
+      <div className="lesson-mode-timer">
+        <p className="timer-status">{overtime ? '추가 시간' : '수업 진행 중'} · {student.name}</p>
+        <p className="timer-display" style={{color: overtime ? '#D85A30' : '#F7F6F2'}}>
+          {overtime && '+'}{m}:{s}
+        </p>
+        <p className="timer-label">{overtime ? '초과 시간' : '남은 시간'}</p>
+      </div>
+      
+      <div className="card">
+        <p className="card-title">오늘 진행할 것</p>
+        {student.recommendedPlan.map((item, idx) => (
+          <div 
+            key={item.order}
+            className="plan-item"
+            onClick={() => {
+              dispatch({ type: 'TOGGLE_LESSON_ITEM', itemOrder: idx });
+              if (navigator.vibrate) navigator.vibrate(15);
+            }}
+          >
+            <div className={`plan-check ${state.currentLesson.completedItems[idx] ? 'checked' : ''}`}>
+              <i className="ti ti-check"></i>
+            </div>
+            <div style={{flex:1}}>
+              <p className="plan-title" style={{
+                textDecoration: state.currentLesson.completedItems[idx] ? 'line-through' : 'none',
+                opacity: state.currentLesson.completedItems[idx] ? 0.5 : 1
+              }}>{item.title}</p>
+              <p className="plan-desc">{item.durationMinutes}분 · {item.description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      <div className="card">
+        <p className="card-title">수업 메모</p>
+        <textarea
+          placeholder="수업 중 메모를 적어주세요. 학생이 잘한 점, 어려워한 부분..."
+          value={state.currentLesson.notes}
+          onChange={e => dispatch({ type: 'UPDATE_LESSON_NOTES', notes: e.target.value })}
+        />
+      </div>
+      
+      <button className="lesson-end-btn" onClick={() => setEndSheetOpen(true)}>
+        <i className="ti ti-flag-check"></i> 수업 종료
+      </button>
+      
+      <Sheet open={endSheetOpen} onClose={() => setEndSheetOpen(false)} title="수업을 종료할까요?" subtitle="진행 시간과 메모가 저장됩니다">
+        <button 
+          className="btn-primary"
+          style={{marginBottom:8}}
+          onClick={() => {
+            setEndSheetOpen(false);
+            dispatch({ type: 'NAVIGATE', view: { name: 'postLesson', params: { id: student.id, duration: Math.round(elapsed / 60) }}});
+          }}
+        >
+          종료하기
+        </button>
+        <button className="btn-secondary" onClick={() => setEndSheetOpen(false)}>계속 진행</button>
+      </Sheet>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// 12. 수업 후 노트
+// ═══════════════════════════════════════════════════════
+function PostLessonScreen({ studentId, duration }) {
+  const { state, dispatch } = useApp();
+  const student = state.students.find(s => s.id === studentId);
+  const lesson = state.currentLesson;
+  
+  const completedItems = lesson ? Object.keys(lesson.completedItems)
+    .filter(k => lesson.completedItems[k])
+    .map(k => student?.recommendedPlan[parseInt(k)]?.title)
+    .filter(Boolean) : [];
+  
+  const [summary, setSummary] = useState(() => {
+    if (!student) return '';
+    if (completedItems.length === 0) return `${duration}분 수업 진행.`;
+    return `${duration}분 동안 ${completedItems.length}개 항목 완료. 주요 작업: ${completedItems[0]}.`;
+  });
+  
+  const [tasks, setTasks] = useState([
+    { id: 't1', title: '공중 손가락 안무', meta: '매일 5분', checked: true },
+    { id: 't2', title: '메트로놈 다리 놓기', meta: '매일 7분', checked: true },
+    { id: 't3', title: '새 곡 추가', meta: '선택 사항', checked: false },
+  ]);
+  
+  if (!student) return null;
+  
+  const kakaoMessage = `안녕하세요, ${student.name} 어머님 😊
+
+오늘 수업 잘 마쳤습니다! ${completedItems.length > 0 ? `오늘은 "${completedItems[0]}"을(를) 집중적으로 진행했어요.` : ''}
+
+이번 주는 매일 ${tasks.filter(t => t.checked).length * 5 + 2}분 정도 연습 영상 따라하면 충분합니다. 다음 주에 뵙겠습니다 🎵`;
+  
+  const handleFinish = () => {
+    dispatch({ type: 'END_LESSON', summary });
+    dispatch({ type: 'SHOW_TOAST', message: '수업 기록이 저장되었어요 ✓' });
+    setTimeout(() => dispatch({ type: 'NAVIGATE', view: { name: 'today' }}), 800);
+  };
+  
+  return (
+    <div className="fade-in">
+      <ScreenHeader 
+        title="수업 완료 🎉"
+        subtitle={`${student.name} · ${duration}분 진행`}
+      />
+      
+      <div className="screen-content">
+        <div className="summary-card">
+          <p className="label"><i className="ti ti-sparkles" style={{verticalAlign:'-2px'}}></i> AI 자동 요약 (편집 가능)</p>
+          <textarea
+            value={summary}
+            onChange={e => setSummary(e.target.value)}
+            style={{background:'transparent', border:'none', padding:0, color:'var(--color-success-text)', fontSize:14, fontWeight:400}}
+          />
+        </div>
+        
+        {lesson?.notes && (
+          <div className="card">
+            <p className="card-title">수업 중 메모</p>
+            <p style={{fontSize:14, color:'var(--text-primary)', lineHeight:1.5, margin:0, whiteSpace:'pre-wrap'}}>{lesson.notes}</p>
+          </div>
+        )}
+        
+        <div className="card">
+          <p className="card-title accent">다음 주 연습 과제</p>
+          {tasks.map(task => (
+            <div 
+              key={task.id}
+              className="plan-item"
+              onClick={() => setTasks(tasks.map(t => t.id === task.id ? {...t, checked: !t.checked} : t))}
+            >
+              <div className={`plan-check ${task.checked ? 'checked' : ''}`}>
+                <i className="ti ti-check"></i>
+              </div>
+              <div style={{flex:1}}>
+                <p className="plan-title">{task.title}</p>
+                <p className="plan-desc">{task.meta}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        
+        <div className="kakao-card">
+          <div className="header-row">
+            <i className="ti ti-brand-messenger" style={{fontSize:18, color:'#381E1F'}}></i>
+            <p>{student.name} 어머님께 보낼 메시지</p>
+          </div>
+          <p className="message">{kakaoMessage}</p>
+          <button 
+            className="send-btn"
+            onClick={() => {
+              if (navigator.share) {
+                navigator.share({ text: kakaoMessage });
+              } else {
+                navigator.clipboard?.writeText(kakaoMessage);
+                dispatch({ type: 'SHOW_TOAST', message: '메시지가 복사되었어요' });
+              }
+            }}
+          >
+            <i className="ti ti-send" style={{verticalAlign:'-2px'}}></i> 카카오톡으로 보내기
+          </button>
+        </div>
+      </div>
+      
+      <div className="sticky-action">
+        <button className="btn-primary" onClick={handleFinish}>
+          <i className="ti ti-check"></i> 저장하고 완료
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// 13. 기록 화면
+// ═══════════════════════════════════════════════════════
+function HistoryScreen() {
+  const { state } = useApp();
+  
+  const allLessons = useMemo(() => {
+    const lessons = [];
+    state.students.forEach(s => {
+      s.lessonHistory.forEach(h => {
+        lessons.push({ ...h, studentName: s.name, studentId: s.id, instrument: s.instrument });
+      });
+    });
+    return lessons.sort((a,b) => new Date(b.date) - new Date(a.date));
+  }, [state.students]);
+  
+  return (
+    <div className="fade-in">
+      <ScreenHeader title="수업 기록" subtitle={`총 ${allLessons.length}회 수업`} />
+      
+      <div className="screen-content">
+        {allLessons.length === 0 ? (
+          <EmptyState
+            icon="ti-history"
+            title="아직 수업 기록이 없어요"
+            subtitle="수업을 시작하고 종료하면 여기에 기록됩니다"
+          />
+        ) : (
+          allLessons.map(lesson => (
+            <div key={lesson.id} className="card">
+              <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:8}}>
+                <div>
+                  <p style={{fontSize:14, fontWeight:500, margin:0}}>
+                    {lesson.studentName} · {INSTRUMENTS[lesson.instrument]?.label}
+                  </p>
+                  <p style={{fontSize:12, color:'var(--text-secondary)', margin:'2px 0 0'}}>
+                    {new Date(lesson.date).toLocaleDateString('ko-KR', { month:'long', day:'numeric', weekday:'short' })} · {lesson.durationActual}분
+                  </p>
+                </div>
+              </div>
+              <p style={{fontSize:13, color:'var(--text-primary)', margin:'0 0 8px', lineHeight:1.5}}>{lesson.summary}</p>
+              {lesson.itemsCompleted.length > 0 && (
+                <div className="chip-group">
+                  {lesson.itemsCompleted.map((item, i) => (
+                    <span key={i} className="chip success">
+                      <i className="ti ti-check"></i> {item}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {lesson.notes && (
+                <p style={{fontSize:12, color:'var(--text-secondary)', margin:'8px 0 0', padding:'8px 10px', background:'var(--bg-tertiary)', borderRadius:8, lineHeight:1.4, whiteSpace:'pre-wrap'}}>
+                  {lesson.notes}
+                </p>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// 14. 설정 화면
+// ═══════════════════════════════════════════════════════
+function SettingsScreen() {
+  const { state, dispatch } = useApp();
+  
+  const exportData = () => {
+    const data = { students: state.students, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `instructor_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    dispatch({ type: 'SHOW_TOAST', message: '백업 파일이 저장되었어요' });
+  };
+  
+  const resetData = () => {
+    if (confirm('모든 데이터를 초기 mock 데이터로 되돌립니다. 계속하시겠어요?')) {
+      dispatch({ type: 'RESET_DATA' });
+      dispatch({ type: 'SHOW_TOAST', message: '데이터가 초기화되었어요' });
+    }
+  };
+  
+  return (
+    <div className="fade-in">
+      <ScreenHeader title="설정" />
+      
+      <div className="screen-content">
+        <div className="card">
+          <div style={{display:'flex', alignItems:'center', gap:12}}>
+            <Avatar name="김미경" />
+            <div>
+              <p style={{fontSize:15, fontWeight:500, margin:0}}>김미경 강사</p>
+              <p style={{fontSize:12, color:'var(--text-secondary)', margin:'2px 0 0'}}>학생 {state.students.length}명 · 14년 경력</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className="card">
+          <p className="card-title">데이터 관리</p>
+          <button className="btn-secondary" style={{marginBottom:8}} onClick={exportData}>
+            <i className="ti ti-download"></i> 데이터 백업 (JSON)
+          </button>
+          <button className="btn-danger" onClick={resetData}>
+            <i className="ti ti-refresh"></i> Mock 데이터로 초기화
+          </button>
+        </div>
+        
+        <div className="card">
+          <p className="card-title">앱 정보</p>
+          <div style={{fontSize:13, color:'var(--text-secondary)', lineHeight:1.6}}>
+            <p style={{margin:0}}>버전: Phase 1 MVP (v0.1.0)</p>
+            <p style={{margin:'4px 0 0'}}>한국생활음악강사협회 컨셉</p>
+            <p style={{margin:'4px 0 0'}}>음악 교육의 6일 침묵을 메우기</p>
+          </div>
+        </div>
+        
+        <p style={{fontSize:11, color:'var(--text-tertiary)', textAlign:'center', margin:'24px 0', lineHeight:1.5}}>
+          이 앱은 데모입니다.<br/>
+          데이터는 이 기기 안에만 저장됩니다.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// 15. App 루트
+// ═══════════════════════════════════════════════════════
+function App() {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const initRef = useRef(false);
+  
+  // 초기화
+  useEffect(() => {
+    if (initRef.current) return;
+    initRef.current = true;
+    dispatch({ type: 'INIT' });
+  }, []);
+  
+  // 자동 저장
+  useEffect(() => {
+    if (state.students.length > 0) saveState(state);
+  }, [state.students]);
+  
+  const handleTabSelect = (tab) => {
+    dispatch({ type: 'NAVIGATE', view: { name: tab, params: {} }});
+  };
+  
+  const renderScreen = () => {
+    const { name, params } = state.view;
+    switch (name) {
+      case 'today': return <TodayScreen />;
+      case 'students': return <StudentsScreen />;
+      case 'detail': return <StudentDetailScreen studentId={params.id} />;
+      case 'studentForm': return <StudentFormScreen studentId={params.id} />;
+      case 'lesson': return <LessonModeScreen studentId={params.id} />;
+      case 'postLesson': return <PostLessonScreen studentId={params.id} duration={params.duration} />;
+      case 'history': return <HistoryScreen />;
+      case 'settings': return <SettingsScreen />;
+      default: return <TodayScreen />;
+    }
+  };
+  
+  const showTabbar = ['today', 'students', 'history', 'settings'].includes(state.view.name);
+  const activeTab = state.view.name;
+  
+  return (
+    <AppCtx.Provider value={{ state, dispatch }}>
+      {renderScreen()}
+      <BottomTabBar active={activeTab} onSelect={handleTabSelect} hidden={!showTabbar} />
+      <Toast />
+    </AppCtx.Provider>
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// 렌더링
+// ═══════════════════════════════════════════════════════
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+</body>
+</html>
